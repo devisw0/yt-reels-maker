@@ -1,0 +1,6 @@
+yt-dlp
+moviepy
+opencv-python
+ollama
+python-dotenv
+numpy
