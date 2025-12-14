@@ -3,6 +3,8 @@ import os
 import json
 import ollama
 from pathlib import Path
+import re
+import json
 
 # Multiple path attempts for faster-whisper
 whisper_paths = [
