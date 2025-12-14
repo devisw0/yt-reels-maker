@@ -41,7 +41,7 @@ def main():
         print(f"✅ Downloaded: {video_path} (Duration: {duration:.1f}s)")
         
         # Transcribe video
-        print("\n📝 Step 5: Transcribing video...")
+        print("\n🎤 Step 5: Transcribing video...")
         transcript = ai.transcribe_video(video_path)
         print(f"✅ Transcribed {len(transcript)} segments")
         

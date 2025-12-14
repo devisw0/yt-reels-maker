@@ -1,4 +1,4 @@
-from moviepy.editor import *
+from moviepy import VideoFileClip, ColorClip, TextClip, CompositeVideoClip, clips_array
 import random
 from pathlib import Path
 import numpy as np
@@ -14,10 +14,10 @@ class VideoEditor:
         """Create a 9:16 split-screen vertical video"""
         
         # Load and clip the main video
-        main_video = VideoFileClip(video_path).subclip(start_time, end_time)
+        main_video = VideoFileClip(video_path).subclipped(start_time, end_time)
         
         # Speed up by 1.05x
-        main_video = main_video.speedx(1.05)
+        main_video = main_video.with_speed_scaled(1.05)
         
         # Get duration after speed change
         duration = main_video.duration
@@ -29,16 +29,16 @@ class VideoEditor:
         
         # Process main video for top half (crop to square, then resize)
         main_video_resized = self._crop_center_square(main_video)
-        main_video_resized = main_video_resized.resize((target_width, half_height))
+        main_video_resized = main_video_resized.resized((target_width, half_height))
         
         # Get random background video
         background_video = self._get_random_background(duration)
         
         # Process background for bottom half
         if background_video:
-            background_resized = background_video.resize((target_width, half_height))
+            background_resized = background_video.resized((target_width, half_height))
             if background_resized.duration > duration:
-                background_resized = background_resized.subclip(0, duration)
+                background_resized = background_resized.subclipped(0, duration)
             else:
                 # Loop if too short
                 background_resized = background_resized.loop(duration=duration)
@@ -93,12 +93,12 @@ class VideoEditor:
             # Horizontal video - crop width
             x_center = w / 2
             x1 = int(x_center - min_dim / 2)
-            return clip.crop(x1=x1, x2=x1 + min_dim)
+            return clip.cropped(x1=x1, x2=x1 + min_dim)
         else:
             # Vertical video - crop height  
             y_center = h / 2
             y1 = int(y_center - min_dim / 2)
-            return clip.crop(y1=y1, y2=y1 + min_dim)
+            return clip.cropped(y1=y1, y2=y1 + min_dim)
     
     def _get_random_background(self, min_duration):
         """Select a random background video"""
@@ -111,6 +111,9 @@ class VideoEditor:
         for bg_path in backgrounds:
             try:
                 clip = VideoFileClip(str(bg_path))
+                # Skip first 15 seconds to avoid watermarks
+                if clip.duration > 15:
+                    clip = clip.subclipped(15)
                 if clip.duration >= min_duration / 2:  # Allow for looping
                     return clip
                 clip.close()
@@ -120,5 +123,8 @@ class VideoEditor:
         
         # If no suitable background found, try the first one anyway
         if backgrounds:
-            return VideoFileClip(str(backgrounds[0]))
+            clip = VideoFileClip(str(backgrounds[0]))
+            if clip.duration > 15:
+                clip = clip.subclipped(15)
+            return clip
         return None

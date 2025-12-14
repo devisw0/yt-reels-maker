@@ -4,3 +4,5 @@ opencv-python
 ollama
 python-dotenv
 numpy
+faster-whisper
+google-api-python-client
