@@ -57,7 +57,7 @@ class VideoEditor:
         final_video = clips_array([[main_video_resized], [background_resized]])
         
         # Set audio from main video only
-        final_video = final_video.set_audio(main_video.audio)
+        final_video = final_video.with_audio(main_video.audio)
         
         # Output path
         output_path = self.output_folder / output_name
